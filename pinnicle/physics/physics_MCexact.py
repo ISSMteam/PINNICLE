@@ -111,10 +111,27 @@ class MC_EXACT:
         smb = Dsmb_xx + Dsmb_yy ## == div(Hv)
         return smb
     
+    def divQ_to_smb(self, nn_input_var, nn_output_var):
+        """ recover smb from divergence of mass flux
+        """
+        xid = self.input_var.index('x')
+        yid = self.input_var.index('y')
+        uid = self.output_var.index('u')
+        vid = self.output_var.index('v')
+        H = self.get_H(nn_input_var, nn_output_var)
+        ux = slice_column(nn_output_var, uid)
+        uy = slice_column(nn_output_var, vid)
+        Qx = ux*H
+        Qy = uy*H
+        Qx_x = jacobian(Qx, nn_input_var, i=0, j=xid)
+        Qy_y = jacobian(Qy, nn_input_var, i=0, j=yid)
+        smb = Qx_x + Qy_y
+        return smb
+    
     def smb_MC(self, nn_input_var, nn_output_var, X):
         """ a wrapper for PointSetOperatorBC func call, Args need to follow the requirment by deepxde
         """
-        if 'Q_x' in self.output_var:
+        if 'u' in self.output_var:
             smb = self.divQ_to_smb(nn_input_var,nn_output_var)
         else:
             smb = self.DR_to_smb(nn_input_var,nn_output_var)
