@@ -6,7 +6,7 @@ from . import EquationBase, Constants
 from ..parameter import EquationParameter
 import itertools
 from ..utils import slice_column, jacobian, ppow, default_float_type
-import torch
+# import torch
 
 
 ### Physics for exact mass conservation MC_exact_Helm
