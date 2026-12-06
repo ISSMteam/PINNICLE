@@ -349,3 +349,16 @@ def test_Physics_MCexactHelmholtz():
     assert len(phy.output_ub) == 3
     assert len(phy.data_weights) == 3
     assert len(phy.pde_weights) == 0
+
+def test_Physics_MCexact():
+    hp = {}
+    hp["equations"] = {"MC_exact":{}}
+    phy = Physics(PhysicsParameter(hp))
+
+    assert phy.input_var == ['x', 'y']
+    assert phy.output_var ==  ['u', 'v', 'Hexp']
+    assert phy.residuals == []
+    assert len(phy.output_lb) == 3
+    assert len(phy.output_ub) == 3
+    assert len(phy.data_weights) == 3
+    assert len(phy.pde_weights) == 0

@@ -12,6 +12,55 @@ from ..utils import slice_column, jacobian, ppow, default_float_type
 ### primary function classes
 
 
+# function for exact solution of mass conservation equation {{{
+class MCexactEquationParameter(EquationParameter, Constants):
+    """ default parameters for mass conservation
+    """
+    _EQUATION_TYPE = 'MC_exact' 
+    def __init__(self, param_dict={}):
+        # load necessary constants
+        Constants.__init__(self)
+        super().__init__(param_dict)
+
+    def set_default(self):
+        self.input = ['x', 'y']
+        self.output = ['u', 'v', 'Hexp']
+        self.output_lb = [self.variable_lb[k] for k in self.output]
+        self.output_ub = [self.variable_ub[k] for k in self.output]
+        self.data_weights = [1.0e-8*self.yts**2.0, 1.0e-8*self.yts**2.0] + [1.0e-3] 
+        self.residuals = []
+        self.pde_weights = []
+
+        # scalar variables: name:value
+        self.scalar_variables = {'n': 3.0,
+                                 'B':1.26802073401e+08,   # -8 degree C, cuffey
+                                 }
+        # self.scalar_variables = {}
+class MC_exact(EquationBase): #{{{
+    """ MC on 2D problem
+
+        u,v are derived from mass flux Q as Q/H
+        a is derived as the residual of the MC equation
+
+        this way, all variables are consistent with the MC equation (exact solution)
+    """
+    _EQUATION_TYPE = 'MC_exact' 
+    def __init__(self, parameters=MCexactEquationParameter()):
+        super().__init__(parameters)
+
+    def _pde(self, nn_input_var, nn_output_var): #{{{
+        """ no pde loss required for mass conservation
+            use data losses u_MC, v_MC, a_MC
+        """
+        return [] #}}}
+    
+    def _pde_jax(self, nn_input_var, nn_output_var): #{{{
+        """ 
+        """
+        return self._pde(nn_input_var, nn_output_var) #}}}
+    #}}}
+#}}}
+
 # function for exact solution of mass conservation equation via Helmholtz decomposition of mass flux vector field {{{
 class MCexactHelmholtzEquationParameter(EquationParameter, Constants):
     """ default parameters for mass conservation
@@ -33,15 +82,7 @@ class MCexactHelmholtzEquationParameter(EquationParameter, Constants):
 
         # scalar variables: name:value
         self.scalar_variables = {'n': 3.0,
-                                 'p': 0.,
-                                 'vub': 200.0/self.yts,
-                                 'vlb': 30.0/self.yts,
-                                 'nlb': 1.,
-                                 'nub': 100.,
                                  'B':1.26802073401e+08,   # -8 degree C, cuffey
-                                'm': 3, # exponent of the Weertman friction law
-                                'rho':917,
-                                'g':9.81,
                                  }
         # self.scalar_variables = {}
 class MC_exact_Helmholtz(EquationBase): #{{{

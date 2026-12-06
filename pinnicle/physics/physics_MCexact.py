@@ -30,25 +30,17 @@ class MC_EXACT:
         R_y = jacobian(nn_output_var, nn_input_var, i=Rid, j=yid)
         
         if "D_dH" in self.output_var:
-            # for MC_exact
             Did = self.output_var.index('D_dH')
             DdH_x = jacobian(nn_output_var, nn_input_var, i=Did, j=xid)
             DdH_y = jacobian(nn_output_var, nn_input_var, i=Did, j=yid)
         else:
-            # for MCSteady_exact
             DdH_x = 0.
             DdH_y = 0.
 
-        if "D_smb" in self.output_var:
-            # for MC_exact
-            Did = self.output_var.index('D_smb')
-            Dsmb_x = jacobian(nn_output_var, nn_input_var, i=Did, j=xid)
-            Dsmb_y = jacobian(nn_output_var, nn_input_var, i=Did, j=yid)
-        else:
-            # for MCSteady_exact
-            Dsmb_x = 0.
-            Dsmb_y = 0.
-
+        Did = self.output_var.index('D_smb')
+        Dsmb_x = jacobian(nn_output_var, nn_input_var, i=Did, j=xid)
+        Dsmb_y = jacobian(nn_output_var, nn_input_var, i=Did, j=yid)
+        
         return [Dsmb_x, Dsmb_y, DdH_x, DdH_y, R_x, R_y]
     
     def DR_to_Hu(self, nn_input_var, nn_output_var):
@@ -68,28 +60,16 @@ class MC_EXACT:
     def Hu_to_ubar(self, nn_input_var, nn_output_var):
         """ get depth-averaged velocity (ubar) from mass flux
         """
-        # Hid = self.output_var.index('H')
-        # H = slice_column(nn_output_var, Hid)
         H = self.get_H(nn_input_var, nn_output_var)
-        if 'Q_x' in self.output_var:
-            QXid = self.output_var.index('Q_x')
-            Hu = slice_column(nn_output_var, QXid)
-        else:
-            Hu = self.DR_to_Hu(nn_input_var,nn_output_var)
+        Hu = self.DR_to_Hu(nn_input_var,nn_output_var)
         ubar = Hu / H
         return ubar
     
     def Hv_to_vbar(self, nn_input_var, nn_output_var):
         """ get depth-averaged velocity (vbar) from mass flux
         """
-        # Hid = self.output_var.index('H')
-        # H = slice_column(nn_output_var, Hid)
         H = self.get_H(nn_input_var, nn_output_var)
-        if 'Q_y' in self.output_var:
-            QYid = self.output_var.index('Q_y')
-            Hv = slice_column(nn_output_var, QYid)
-        else:
-            Hv = self.DR_to_Hv(nn_input_var,nn_output_var)
+        Hv = self.DR_to_Hv(nn_input_var,nn_output_var)
         vbar = Hv / H
         return vbar
 

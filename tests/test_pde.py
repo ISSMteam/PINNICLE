@@ -258,6 +258,15 @@ def test_MCexactHelmholtz_pde_function():
 
     assert len(y) == 0
 
+def test_MCexact_pde_function():
+    hp_local = dict(hp)
+    hp_local["equations"] = {"MC_exact":{}}
+    experiment = pinn.PINN(params=hp_local)
+    experiment.compile()
+    y = experiment.model.predict(experiment.model_data.X['u'], operator=experiment.physics.operator("MC_exact"))
+
+    assert len(y) == 0
+
 def test_MCexact_data_functions():
     hp_local = dict(hp)
     hp_local["equations"] = {"MC_exact_Helmholtz": {}}
@@ -281,6 +290,11 @@ def test_MCexact_data_functions():
     def op_04(i,o):
         return experiment.physics.smb_MC(i,o,None)
     y = experiment.model.predict(experiment.model_data.X['u'], operator=op_04)
+    assert y.shape == (10,1)
+
+    def op_05(i,o):
+        return experiment.physics.H_MC(i,o,None)
+    y = experiment.model.predict(experiment.model_data.X['u'], operator=op_05)
     assert y.shape == (10,1)
 
 def test_DdH_data_functions():
