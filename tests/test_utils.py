@@ -36,6 +36,24 @@ def test_data_misfit_functions():
     assert data_misfit.get("MEAN_SQUARE_LOG")(bkd.as_tensor([1.0]),bkd.as_tensor([1.0])) == 0.0
     assert data_misfit.get("MAPE")(bkd.as_tensor([1.0]),bkd.as_tensor([1.0])) == 0.0
 
+@pytest.mark.parametrize("name, y_true, y_pred, expected", [
+    ("VEL_LOG", [1.0, -1.0], [np.e, -np.e], 1.0),       # mean(log(|pred|/|true|)^2)
+    ("MEAN_SQUARE_LOG", [0.0, 0.0], [np.e-1.0, 0.0], 0.5),  # mean((log(1+true)-log(1+pred))^2)
+    ("MAPE", [2.0, 4.0], [1.0, 4.0], 25.0),              # mean(|(true-pred)/true|)*100
+])
+def test_data_misfit_function_values(name, y_true, y_pred, expected):
+    loss = data_misfit.get(name)(bkd.as_tensor(np.array(y_true)), bkd.as_tensor(np.array(y_pred)))
+    assert np.isclose(float(bkd.to_numpy(loss)), expected)
+
+def test_data_misfit_get_list_and_callable():
+    def my_loss(y_true, y_pred):
+        return 0.0
+    assert data_misfit.get(my_loss) is my_loss
+    assert data_misfit.get(["MSE", "MAPE", my_loss]) == ["MSE", data_misfit.get("MAPE"), my_loss]
+    assert data_misfit.get(("MAE",)) == ["MAE"]
+    with pytest.raises(ValueError):
+        data_misfit.get(["MSE", 1])
+
 def test_loadmat():
     filename = "flightTracks.mat"
     repoPath = os.path.dirname(__file__) + "/../examples/"

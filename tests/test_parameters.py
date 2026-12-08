@@ -105,14 +105,17 @@ def test_nn_parameter():
 
     d = NNParameter({"fft":True, "num_fourier_feature":4, "B":[[1,2,3,4]]})
     assert d.B is not None
-    with pytest.raises(Exception):
+    # each invalid case needs its own `raises` block: a second statement in the same block never runs
+    with pytest.raises(TypeError):
         d = NNParameter({"fft":True, "num_fourier_feature":4, "B":1})
+    with pytest.raises(ValueError):
         d = NNParameter({"fft":True, "num_fourier_feature":4, "B":[[1,2]]})
-    
+
     d = NNParameter({"fft":True, "time_dependent":True, "num_time_fourier_feature":4, "time_B":[[1,2,3,4]]})
     assert d.time_B is not None
-    with pytest.raises(Exception):
+    with pytest.raises(TypeError):
         d = NNParameter({"fft":True, "time_dependent":True, "num_time_fourier_feature":4, "time_B":1})
+    with pytest.raises(ValueError):
         d = NNParameter({"fft":True, "time_dependent":True, "num_time_fourier_feature":4, "time_B":[[1,2]]})
 
     d = NNParameter({"fft":True, "time_dependent":True})
@@ -183,6 +186,16 @@ def test_equation_parameters():
     SSA["output_ub"] = [1.0e4/yts,  1.0e4/yts,  2.5e3, 2.0e3, 1.0e4]
     with pytest.raises(Exception):
         p = EquationParameter(SSA)
+
+    SSA["output_lb"] = [-1.0e4/yts, -1.0e4/yts, -1.0e3,  10.0, 0.01]
+    with pytest.raises(ValueError, match="output_ub"):
+        p = EquationParameter(dict(SSA, output_ub=SSA["output_ub"][:2]))
+    with pytest.raises(ValueError, match="data_weights"):
+        p = EquationParameter(dict(SSA, data_weights=SSA["data_weights"][:2]))
+    with pytest.raises(ValueError, match="pde_weights"):
+        p = EquationParameter(dict(SSA, residuals=["f1", "f2"], pde_weights=[1.0]))
+    with pytest.raises(ValueError, match="not a list"):
+        p = EquationParameter(dict(SSA, residuals=["f1"], pde_weights=1.0))
 
     hp = {}
     hp['equations'] = {'SSA': {}}
