@@ -1,6 +1,6 @@
 # PINNICLE: Physics-Informed Neural Networks for Ice and CLimatE
 
-[![Python](https://img.shields.io/badge/python-3.9+-blue.svg)](https://pypi.org/project/PINNICLE/)
+[![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://pypi.org/project/PINNICLE/)
 [![CI](https://github.com/ISSMteam/PINNICLE/actions/workflows/CI.yml/badge.svg)](https://github.com/ISSMteam/PINNICLE/actions/workflows/CI.yml)
 [![codecov](https://codecov.io/gh/ISSMteam/PINNICLE/graph/badge.svg?token=S7REK0IKJH)](https://codecov.io/gh/ISSMteam/PINNICLE)
 [![Documentation Status](https://readthedocs.org/projects/pinnicle/badge/?version=latest)](https://pinnicle.readthedocs.io/en/latest/?badge=latest)
@@ -50,7 +50,7 @@ pip install -e .
 
 PINNICLE requires:
 
-* Python ≥ 3.9
+* Python ≥ 3.10
 * [DeepXDE](https://github.com/lululxvi/deepxde)
 * NumPy, SciPy, pandas, matplotlib, scikit-learn
 * mat73 (for MATLAB v7.3 files)

@@ -37,7 +37,7 @@ flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
 make -C docs html
 ```
 
-CI (`.github/workflows/CI.yml`) runs the tests on Python 3.9–3.12 × {tensorflow, jax, pytorch, paddle}, except paddle on 3.12. A change must work on every backend.
+CI (`.github/workflows/CI.yml`) runs the tests on Python 3.10–3.13 × {tensorflow, jax, pytorch, paddle}, except paddle on 3.12+. A change must work on every backend.
 
 Tests load real data from `examples/dataset/` (e.g. `Helheim_fastflow.mat`, `fastflow_CF.exp`). `tests/test_examples.py` runs each example script for 5 epochs in a temp directory; it is skipped on JAX.
 

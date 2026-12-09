@@ -13,7 +13,7 @@ authors = [
 { name = "Mansa Krishna", email = "mansa.krishna.gr@dartmouth.edu" },
 { name = "Mathieu Morlighem", email = "Mathieu.Morlighem@dartmouth.edu" },
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 keywords = [
   "Ice sheet modeling",
   "Numerical method",
@@ -25,10 +25,10 @@ classifiers = [
   "Intended Audience :: Science/Research",
   "License :: OSI Approved :: GNU Lesser General Public License v2 (LGPLv2)",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.9",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
 ]
 dependencies = [
   "deepxde",
