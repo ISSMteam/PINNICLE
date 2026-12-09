@@ -31,16 +31,17 @@ jobs:
           - python-version: '3.12'
             backend: 'paddle'
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
         cache: pip
     - name: Install tensorflow
       if: ${{matrix.backend == 'tensorflow'}}
       run: |
-        python -m pip install "tensorflow>=2.11.0" "tensorflow-probability[tf]>=0.19.0"
+        # tensorflow 2.22 breaks tensorflow-probability 0.25 (imports distutils, removed in python 3.12)
+        python -m pip install "tensorflow>=2.11.0,<2.22" "tensorflow-probability[tf]>=0.19.0"
     - name: Install jax
       if: ${{matrix.backend == 'jax'}}
       run: |
