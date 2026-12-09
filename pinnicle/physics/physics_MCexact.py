@@ -5,7 +5,7 @@ from ..parameter import PhysicsParameter
 from . import EquationBase, Constants
 from ..parameter import EquationParameter
 import itertools
-from ..utils import slice_column, jacobian, ppow, default_float_type
+from ..utils import slice_column, jacobian, hessian, ppow, exp, default_float_type
 # import torch
 
 
@@ -105,9 +105,10 @@ class MC_EXACT:
         """
         xid = self.input_var.index('x')
         yid = self.input_var.index('y')
-        Dsmb_x, Dsmb_y, _, _, _, _ = self.DR_xy(nn_input_var,nn_output_var)
-        Dsmb_xx = jacobian(Dsmb_x, nn_input_var, i=0, j=xid)
-        Dsmb_yy = jacobian(Dsmb_y, nn_input_var, i=0, j=yid)
+        Did = self.output_var.index('D_smb')
+        # use hessian of the nn output, so that it works for all the backends (including jax)
+        Dsmb_xx = hessian(nn_output_var, nn_input_var, component=Did, i=xid, j=xid)
+        Dsmb_yy = hessian(nn_output_var, nn_input_var, component=Did, i=yid, j=yid)
         smb = Dsmb_xx + Dsmb_yy ## == div(Hv)
         return smb
     
@@ -118,14 +119,17 @@ class MC_EXACT:
         yid = self.input_var.index('y')
         uid = self.output_var.index('u')
         vid = self.output_var.index('v')
+        hid = self.output_var.index('Hexp')
         H = self.get_H(nn_input_var, nn_output_var)
-        ux = slice_column(nn_output_var, uid)
-        uy = slice_column(nn_output_var, vid)
-        Qx = ux*H
-        Qy = uy*H
-        Qx_x = jacobian(Qx, nn_input_var, i=0, j=xid)
-        Qy_y = jacobian(Qy, nn_input_var, i=0, j=yid)
-        smb = Qx_x + Qy_y
+        u = slice_column(nn_output_var, uid)
+        v = slice_column(nn_output_var, vid)
+        # div(Q) = d(uH)/dx + d(vH)/dy, expanded with the product rule and H = exp(h), dH/dx = H*dh/dx,
+        # so that only derivatives of the nn output are needed, which works for all the backends (including jax)
+        u_x = jacobian(nn_output_var, nn_input_var, i=uid, j=xid)
+        v_y = jacobian(nn_output_var, nn_input_var, i=vid, j=yid)
+        h_x = jacobian(nn_output_var, nn_input_var, i=hid, j=xid)
+        h_y = jacobian(nn_output_var, nn_input_var, i=hid, j=yid)
+        smb = H*(u_x + v_y + u*h_x + v*h_y)
         return smb
     
     def smb_MC(self, nn_input_var, nn_output_var, X):
@@ -145,9 +149,10 @@ class MC_EXACT:
         """
         xid = self.input_var.index('x')
         yid = self.input_var.index('y')
-        _, _, DdH_x, DdH_y, _, _ = self.DR_xy(nn_input_var,nn_output_var)
-        DdH_xx = jacobian(DdH_x, nn_input_var, i=0, j=xid)
-        DdH_yy = jacobian(DdH_y, nn_input_var, i=0, j=yid)
+        Did = self.output_var.index('D_dH')
+        # use hessian of the nn output, so that it works for all the backends (including jax)
+        DdH_xx = hessian(nn_output_var, nn_input_var, component=Did, i=xid, j=xid)
+        DdH_yy = hessian(nn_output_var, nn_input_var, component=Did, i=yid, j=yid)
         dH = -1. * (DdH_xx + DdH_yy) ## == div(Hv)
         return dH
     
@@ -169,7 +174,7 @@ class MC_EXACT:
         """ define H as exp(h) (positive definite)"""
         hid = self.output_var.index('Hexp')
         h = slice_column(nn_output_var, hid)
-        return bkd.exp(h)
+        return exp(h)
 
     def mf_mag(self, nn_input_var, nn_output_var,X):
         """ compute the mass flux magnitude
