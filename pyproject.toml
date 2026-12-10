@@ -35,7 +35,7 @@ dependencies = [
   "matplotlib",
   "netCDF4==1.7.2",
   "h5py==3.14.0",
-  "numpy",
+  "numpy<2.5.0",
   "pandas",
   "scikit-learn",
   "scipy",
