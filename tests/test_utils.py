@@ -21,6 +21,16 @@ def test_save_and_load_dict(tmp_path):
     with pytest.raises(Exception):
         load_dict_from_json(tmp_path, "notexist")
 
+def test_save_dict_with_numpy_and_tensor_values(tmp_path):
+    np_data = {"f32": np.float32(1.5), "i64": np.int64(3), "arr": np.array([1.0, 2.0], dtype=np.float32),
+               "mat": np.ones((2, 2)), "nested": {"lb": np.float32(-2.0)}, "list": [np.float64(0.5), 1],
+               "tensor": bkd.as_tensor(np.array([1.0, 2.0]))}
+    save_dict_to_json(np_data, tmp_path, "np.json")
+    assert load_dict_from_json(tmp_path, "np.json") == {"f32": 1.5, "i64": 3, "arr": [1.0, 2.0],
+            "mat": [[1.0, 1.0], [1.0, 1.0]], "nested": {"lb": -2.0}, "list": [0.5, 1], "tensor": [1.0, 2.0]}
+    with pytest.raises(TypeError):
+        save_dict_to_json({"obj": object()}, tmp_path, "bad.json")
+
 def test_data_misfit():
     with pytest.raises(Exception):
         data_misfit.get("not defined")
