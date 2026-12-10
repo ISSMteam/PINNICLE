@@ -48,7 +48,7 @@ Documentation = "https://pinnicle.readthedocs.io"
 
 [tool.setuptools.packages.find]
 where = ["."]
-exclude = ["DATA", "Models", "docs*", "examples*"]
+exclude = ["DATA", "Models", "docs*", "examples*", "tests*"]
 
 
 [tool.coverage.report]
