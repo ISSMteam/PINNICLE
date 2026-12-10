@@ -35,6 +35,16 @@ def jacobian_jax(output_var, input_var, i, j, val=0):
     J = dde.grad.jacobian(output_var, input_var, i, j)
     return J[val]
 
+def hessian_tf(output_var, input_var, component, i, j):
+    """ Compute the second derivative d^2(output_var[component])/(d input_i d input_j) using deepxde
+    """
+    return dde.grad.hessian(output_var, input_var, component=component, i=i, j=j)
+
+def hessian_jax(output_var, input_var, component, i, j):
+    """ Compute hessian using deepxde, jax returns a tuple (value, function), take the value
+    """
+    return dde.grad.hessian(output_var, input_var, component=component, i=i, j=j)[0]
+
 def matmul_tf(A, B):
     return bkd.matmul(A,B)
 
@@ -44,12 +54,16 @@ def matmul_jax(A, B):
 if backend_name in ["tensorflow", "pytorch", "paddle"]:
     slice_column = slice_column_tf
     jacobian = jacobian_tf
+    hessian = hessian_tf
     matmul = matmul_tf
     ppow = bkd.pow
+    exp = bkd.exp
 elif backend_name == "jax":
     slice_column = slice_column_jax
     jacobian = jacobian_jax
+    hessian = hessian_jax
     matmul = matmul_jax
     ppow = jax.numpy.pow
+    exp = jax.numpy.exp
 else:
     raise ValueError(f"{backend_name} is not supported by PINNICLE")
