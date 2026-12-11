@@ -437,6 +437,19 @@ class PINN:
                         # append loss functions
                         loss_functions.append(self.params.training.additional_loss[d].function)
 
+        # for losses registered with needs_true_values=True, swap the BC to a
+        # raw-output version and wrap the loss, so that it receives the
+        # observed data as y_true and the raw prediction as y_pred instead of
+        # the DeepXDE convention (y_true = 0, y_pred = misfit). The loss list
+        # is ordered as PDE residuals first, then the BCs in training_temp
+        num_residuals = len(self.physics.residuals)
+        for i, l in enumerate(loss_functions):
+            if data_misfit.is_raw_output_loss(l):
+                if i < num_residuals:
+                    raise ValueError("A loss registered with needs_true_values=True cannot be applied to a PDE residual")
+                bc = data_misfit.to_raw_output_bc(training_temp[i - num_residuals])
+                loss_functions[i] = data_misfit.make_raw_output_loss(bc, data_misfit.get(l))
+                
         # load the callable loss functions
         loss_functions = [data_misfit.get(l) for l in loss_functions]
 
