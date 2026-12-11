@@ -13,7 +13,7 @@ authors = [
 { name = "Mansa Krishna", email = "mansa.krishna.gr@dartmouth.edu" },
 { name = "Mathieu Morlighem", email = "Mathieu.Morlighem@dartmouth.edu" },
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 keywords = [
   "Ice sheet modeling",
   "Numerical method",
@@ -25,7 +25,6 @@ classifiers = [
   "Intended Audience :: Science/Research",
   "License :: OSI Approved :: GNU Lesser General Public License v2 (LGPLv2)",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.9",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
@@ -36,7 +35,7 @@ dependencies = [
   "matplotlib",
   "netCDF4==1.7.2",
   "h5py==3.14.0",
-  "numpy",
+  "numpy<2.5.0",
   "pandas",
   "scikit-learn",
   "scipy",
@@ -49,7 +48,7 @@ Documentation = "https://pinnicle.readthedocs.io"
 
 [tool.setuptools.packages.find]
 where = ["."]
-exclude = ["DATA", "Models", "docs*", "examples*"]
+exclude = ["DATA", "Models", "docs*", "examples*", "tests*"]
 
 
 [tool.coverage.report]

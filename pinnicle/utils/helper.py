@@ -14,6 +14,18 @@ def is_file_ext(path, ext):
             return True
     return False
 
+def _json_default(o):
+    """ fallback for json.dump: convert NumPy scalars/arrays and backend tensors to Python types
+
+    `tolist()` returns a Python scalar for NumPy scalars (e.g. float32, int64) and nested lists for arrays,
+    and works for NumPy, PyTorch and JAX; TensorFlow tensors are converted with `.numpy()` first.
+    """
+    if hasattr(o, "tolist"):
+        return o.tolist()
+    if hasattr(o, "numpy"):
+        return o.numpy().tolist()
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+
 def save_dict_to_json(data, path, filename):
     """ Save the dict to the path as a .json file
 
@@ -28,8 +40,7 @@ def save_dict_to_json(data, path, filename):
     # for k,v in data.items():
     #     data2[k] = [round(float(x),8) for x in v]
     with open(os.path.join(path,filename), "w") as fp:
-        json.dump(data, fp)
-        # json.dump(data2, fp)
+        json.dump(data, fp, default=_json_default)
 
 def load_dict_from_json(path, filename):
     """ Load a dict data from a .json file 
