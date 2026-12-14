@@ -373,7 +373,10 @@ class PINN:
         if not isinstance(self.params.training.loss_functions, list):
             loss_functions = [self.params.training.loss_functions]*len(loss_weights)
         else:
-            loss_functions = self.params.training.loss_functions
+            # copy the list: it is the same object as param_dict["loss_functions"], which is saved to
+            # params.json, so appending additional losses or replacing raw-output losses with
+            # callables below must not modify it
+            loss_functions = list(self.params.training.loss_functions)
 
         # if additional_loss is not empty
         if self.params.training.additional_loss:

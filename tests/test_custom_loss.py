@@ -180,6 +180,40 @@ def test_pinn_with_raw_output_loss_on_data_term():
         if j != i:
             assert l == "MSE"
 
+def test_pinn_raw_output_loss_list_is_saved_and_rebuilt(tmp_path):
+    hp_local = dict(hp)
+    hp_local["random_seed"] = 1234
+    probe = pinn.PINN(params=hp_local)
+    num_terms = len(probe.loss_names)
+    i = probe.loss_names.index("u")
+    num_residuals = len(probe.physics.residuals)
+
+    # raw-output loss in a loss_functions list, plus a raw-output additional loss
+    loss_list = ["MSE"]*num_terms
+    loss_list[i] = "TEST_RAW_MSE"
+    hp_local["loss_functions"] = list(loss_list)
+    hp_local["additional_loss"] = {"vel": {"name": "vel test", "function": "TEST_RAW_MSE", "weight": 1.0}}
+    experiment = pinn.PINN(params=hp_local)
+    j = experiment.loss_names.index("vel test")
+
+    def assert_raw_bcs(e):
+        assert type(e.training_data[i - num_residuals]) == data_misfit.RawOutputPointSetBC
+        assert type(e.training_data[j - num_residuals]) == data_misfit.RawOutputPointSetOperatorBC
+
+    assert_raw_bcs(experiment)
+    # the settings keep the registered names: no callables, no appended additional losses
+    assert experiment.params.param_dict["loss_functions"] == loss_list
+
+    # the settings can be saved and loaded back, as train() does with is_save=True
+    experiment.save_setting(path=tmp_path)
+    assert pinn.utils.load_dict_from_json(tmp_path, "params.json")["loss_functions"] == loss_list
+
+    # rebuilding the model converts the raw-output terms again
+    experiment.update_parameters({})
+    assert_raw_bcs(experiment)
+    assert experiment.params.param_dict["loss_functions"] == loss_list
+    assert_raw_bcs(pinn.PINN(loadFrom=tmp_path))
+
 def test_pinn_rejects_raw_output_loss_on_residual():
     hp_local = dict(hp)
     hp_local["random_seed"] = 1234
