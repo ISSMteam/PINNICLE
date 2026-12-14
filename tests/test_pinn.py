@@ -140,6 +140,15 @@ def test_add_loss():
     experiment = pinn.PINN(params=hp_local)
     assert experiment.params.training.loss_functions == ["MSE"]*7 + [data_misfit.get("MAPE")]
 
+    @data_misfit.register("MY_LOSS", needs_true_values=True)
+    def my_loss(y_true, y_pred):
+        return 1.234
+    vel_loss['function'] = "MY_LOSS"
+    hp_local["additional_loss"] = {"vel":vel_loss}
+    experiment = pinn.PINN(params=hp_local)
+    assert len(experiment.params.training.loss_functions) == 8
+    assert data_misfit.get("MY_LOSS")(1,2) == 1.234
+
 def test_save_and_load_setting(tmp_path):
     experiment = pinn.PINN(params=hp)
     experiment.save_setting(path=tmp_path)
