@@ -213,6 +213,37 @@ def test_vel_mag():
     assert vel.shape == (10,1)
     assert np.all(vel.flatten() - vel_sol.flatten() < 2.0*np.finfo(float).eps)
 
+def test_dir():
+    hp_local = dict(hp)
+    hp_local["equations"] = {"SSA": {}}
+    experiment = pinn.PINN(params=hp_local)
+    experiment.compile()
+    sol = experiment.model.predict(experiment.model_data.X['u'])
+    def op(i,o):
+        return experiment.physics.dir(i,o,None)
+
+    dir = experiment.model.predict(experiment.model_data.X['u'], operator=op)
+
+    assert dir.shape[0] == sol[:,0].shape[0]
+    assert dir.shape[1] == 2
+
+def test_dir_MC():
+    hp_local = dict(hp)
+    hp_local["equations"] = {"MC_exact_Helmholtz": {}}
+    experiment = pinn.PINN(params=hp_local)
+    experiment.compile()
+    sol = experiment.model.predict(experiment.model_data.X['u'])
+    def op1(i,o):
+        return experiment.physics.u_MC(i,o,None)
+    def op2(i,o):
+        return experiment.physics.dir_MC(i,o,None)
+
+    u = experiment.model.predict(experiment.model_data.X['u'], operator=op1)
+    dir = experiment.model.predict(experiment.model_data.X['u'], operator=op2)
+
+    assert dir.shape[0] == u.shape[0]
+    assert dir.shape[1] == 2
+
 def test_user_defined_grad():
     hp_local = dict(hp)
     hp_local["equations"] = {"SSA": {}}
