@@ -118,7 +118,7 @@ class Physics(MC_EXACT):
         vid = self.output_var.index('v')
         u = slice_column(nn_output_var, uid)
         v = slice_column(nn_output_var, vid)
-        dir = bkd.stack((u,v),axis=1)
+        dir = bkd.reshape(bkd.stack((u,v),axis=2),(u.shape[0],2))
         return dir
 
     def user_defined_gradient(self, output_var, input_var):

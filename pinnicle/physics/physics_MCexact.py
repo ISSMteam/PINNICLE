@@ -100,7 +100,7 @@ class MC_EXACT:
     def dir_MC(self, nn_input_var, nn_output_var, X):
         qx = self.DR_to_Hu(nn_input_var,nn_output_var)
         qy = self.DR_to_Hv(nn_input_var,nn_output_var)
-        dir = bkd.stack((qx,qy),axis=1)
+        dir = bkd.reshape(bkd.stack((qx,qy),axis=2),(qx.shape[0],2))
         return dir
 
 
