@@ -2,6 +2,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 import deepxde as dde
+import deepxde.backend as bkd
 
 
 class PointSetDirectionBC(dde.icbc.PointSetBC):
@@ -22,14 +23,14 @@ class PointSetDirectionBC(dde.icbc.PointSetBC):
         return int(self.points.shape[0]/2)
     
     def error(self, X, inputs, outputs, beg, end, aux_var=None):
-        obs = torch.as_tensor(self.obs_uv, dtype=outputs.dtype, device=outputs.device)
+        obs = bkd.as_tensor(self.obs_uv, dtype=outputs.dtype, device=outputs.device)
         obs_u = obs[:int(obs.shape[0]/2)]
         obs_v = obs[int(obs.shape[0]/2):]
         
         if self.batch_size is not None:
             obs_u = obs_u[self.batch_indices]
             obs_v = obs_v[self.batch_indices]
-            obs_uv = torch.stack((obs_u,obs_v),axis=1)
+            obs_uv = bkd.stack((obs_u,obs_v),axis=1)
         pred = outputs[beg:end]                     # (N, 2): predicted u, v
         cos = F.cosine_similarity(pred, obs_uv, dim=1)  # (N,)
         return (1.0 - cos).unsqueeze(1)              # (N, 1) as DeepXDE expects
@@ -54,14 +55,14 @@ class PointSetDirectionOperatorBC(dde.icbc.PointSetBC):
         return int(self.points.shape[0]/2)
 
     def error(self, X, inputs, outputs, beg, end, aux_var=None):
-        obs = torch.as_tensor(self.obs_uv, dtype=outputs.dtype, device=outputs.device)
+        obs = bkd.as_tensor(self.obs_uv, dtype=outputs.dtype, device=outputs.device)
         obs_u = obs[:int(obs.shape[0]/2)]
         obs_v = obs[int(obs.shape[0]/2):]
         
         if self.batch_size is not None:
             obs_u = obs_u[self.batch_indices]
             obs_v = obs_v[self.batch_indices]
-            obs_uv = torch.stack((obs_u,obs_v),axis=1)
+            obs_uv = bkd.stack((obs_u,obs_v),axis=1)
         pred = self.func(inputs, outputs, X)[beg:end]                   # (N, 2): predicted u, v
         cos = F.cosine_similarity(pred, obs_uv, dim=1)  # (N,)
         return (1.0 - cos).unsqueeze(1)              # (N, 1) as DeepXDE expects
