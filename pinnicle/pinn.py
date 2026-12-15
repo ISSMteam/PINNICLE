@@ -12,6 +12,7 @@ from .physics import Physics
 from .domain import Domain
 from .parameter import Parameters
 from .modeldata import Data
+from .pointsetbc import *
 
 
 class PINN:
@@ -420,6 +421,12 @@ class PINN:
                     elif d == "sy":
                         training_temp.append(dde.icbc.PointSetOperatorBC(training_data.X[d], training_data.sol[d], self.physics.user_defined_gradient('s','y'),
                                                                          batch_size=min_or_none(self.params.training.mini_batch, training_data.sol[d].shape[0]), shuffle=True))
+                    elif d == "dir":
+                        training_temp.append(PointSetDirectionBC(training_data.X[d], training_data.sol[d], self.physics.dir,
+                                                                            batch_size=min_or_none(self.params.training.mini_batch, training_data.sol[d].shape[0]), shuffle=True))
+                    elif d == "dir_MC":
+                        training_temp.append(PointSetDirectionOperatorBC(training_data.X[d], training_data.sol[d], self.physics.dir_MC,
+                                                                            batch_size=min_or_none(self.params.training.mini_batch, training_data.sol[d].shape[0]), shuffle=True))
                     else:
                         raise ValueError(f"{d} is not found in the output_variable of the nn, and not defined")
 

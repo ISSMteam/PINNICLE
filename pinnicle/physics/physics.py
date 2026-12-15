@@ -111,6 +111,16 @@ class Physics(MC_EXACT):
         dsdy = jacobian(nn_output_var, nn_input_var, i=sid, j=yid)
         return dsdy
 
+    def dir(self, nn_input_var, nn_output_var, X):
+        """ velocity tensor for PointSetDirectionBC
+        """
+        uid = self.output_var.index('u')
+        vid = self.output_var.index('v')
+        u = slice_column(nn_output_var, uid)
+        v = slice_column(nn_output_var, vid)
+        dir = bkd.stack((u,v),axis=1)
+        return dir
+
     def user_defined_gradient(self, output_var, input_var):
         """ compute the gradient of output_var with respect to the input_var, return a function wrapper for PointSetOperatorBC
             TODO: implement jax version
