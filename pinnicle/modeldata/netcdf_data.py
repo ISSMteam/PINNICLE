@@ -109,7 +109,7 @@ class NetCDFData(DataBase, Constants):
                                 f"{v1} is not found in the data from {self.parameters.data_path}, "
                                 "please specify the mapping in 'name_map'"
                             )
-                        scaling = self.parameters.scaling.get(k1, 1.0)
+                        scaling = self.parameters.scaling.get(k, 1.0)
                         self.data_dict[k1] = (np.ma.asarray(data.variables[v1][data_slice]).reshape(-1, 1))*scaling
                 else:
                     if v not in data.variables:
