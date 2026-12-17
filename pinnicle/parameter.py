@@ -478,6 +478,14 @@ class TrainingParameter(ParameterBase):
         self.is_save = True
         # if plot the results and history, and save figures
         self.is_plot = False
+        # display results every x epochs
+        self.display_every = 1000
+        # checkpoint frequency
+        self.checkpoint_interval = 100_000
+        # save checkpoint only if better than previous
+        self.checkpoint_save_better_only = True
+        # specify model file name
+        self.model_name = 'model'
 
     def check_consistency(self):
         # convert epochs and optimizers to list
