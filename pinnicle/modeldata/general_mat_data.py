@@ -110,9 +110,15 @@ class MatData(DataBase, Constants):
                     # apply ice mask
                     sol_temp = self.data_dict[k].flatten()[:,None]
                     # random choose to a downscale sampling of the scatter data
-                    idx = down_sample(X_temp, data_size[k])
-                    self.X[k] = X_temp[idx, :]
-                    self.sol[k] = sol_temp[idx, :]
+                    if k in ['dir','dir_MC']:
+                        idx = down_sample(X_temp[:int(X_temp.shape[0]/2),:], data_size[k])
+                        idx = np.hstack((idx,idx+int(X_temp.shape[0]/2)))
+                        self.X[k] = X_temp[idx, :]
+                        self.sol[k] = sol_temp[idx, :]
+                    else:
+                        idx = down_sample(X_temp, data_size[k])
+                        self.X[k] = X_temp[idx, :]
+                        self.sol[k] = sol_temp[idx, :]
                 else:
                     # if the size is None, then only use boundary conditions
                     raise ValueError(f"{k} can not be set to None in .mat data. \
