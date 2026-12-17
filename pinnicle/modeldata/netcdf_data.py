@@ -102,21 +102,55 @@ class NetCDFData(DataBase, Constants):
             # load all variables from parameters.name_map
             data_slice = (coord_slices[xkeys[1]], coord_slices[xkeys[0]])
             for k, v in self.parameters.name_map.items():
-                if v not in data.variables:
-                    raise KeyError(
-                        f"{v} is not found in the data from {self.parameters.data_path}, "
-                        "please specify the mapping in 'name_map'"
-                    )
-                scaling = self.parameters.scaling.get(k, 1.0)
-                self.data_dict[k] = (np.ma.asarray(data.variables[v][data_slice]).reshape(-1, 1))*scaling
+                if k in ['dir','dir_MC']:
+                    for k1, v1 in self.parameters.name_map[k].items():
+                        if v1 not in data.variables:
+                            raise KeyError(
+                                f"{v1} is not found in the data from {self.parameters.data_path}, "
+                                "please specify the mapping in 'name_map'"
+                            )
+                        scaling = self.parameters.scaling.get(k1, 1.0)
+                        self.data_dict[k1] = (np.ma.asarray(data.variables[v1][data_slice]).reshape(-1, 1))*scaling
+                else:
+                    if v not in data.variables:
+                        raise KeyError(
+                            f"{v} is not found in the data from {self.parameters.data_path}, "
+                            "please specify the mapping in 'name_map'"
+                        )
+                    scaling = self.parameters.scaling.get(k, 1.0)
+                    self.data_dict[k] = (np.ma.asarray(data.variables[v][data_slice]).reshape(-1, 1))*scaling
 
-            if self.parameters.sample_only_inside:
-                P = np.hstack((self.X_dict[xkeys[0]], self.X_dict[xkeys[1]]))
-                mask = np.asarray(domain.inside_polygon(P)).astype(bool).reshape(-1)
-                self.X_dict[xkeys[0]] = self.X_dict[xkeys[0]][mask]
-                self.X_dict[xkeys[1]] = self.X_dict[xkeys[1]][mask]
-                for k, v in self.parameters.name_map.items():
-                    self.data_dict[k] = self.data_dict[k][mask]
+            for k in self.parameters.name_map.keys():
+                if k in ['dir','dir_MC']:
+                    # stack u_dir and v_dir into (2N,1) shape
+                    # stack coordinates accordingly into [[x1,x2,...xn,x1,x2,...xn],[y1,y2,...yn,y1,y2,...yn]] 
+                    # as the PointSetDirectionBC expects
+                    if self.parameters.sample_only_inside:
+                        P = np.hstack((self.X_dict[xkeys[0]], self.X_dict[xkeys[1]]))
+                        mask = np.asarray(domain.inside_polygon(P)).astype(bool).reshape(-1)
+                        self.X_dict[xkeys[0]] = self.X_dict[xkeys[0]][mask]
+                        self.X_dict[xkeys[1]] = self.X_dict[xkeys[1]][mask]
+                        for k1, v1 in self.parameters.name_map[k].items():
+                            self.data_dict[k1] = self.data_dict[k1][mask]
+                    self.X_dict[xkeys[0]] = np.vstack((self.X_dict[xkeys[0]], self.X_dict[xkeys[0]]))
+                    self.X_dict[xkeys[1]] = np.vstack((self.X_dict[xkeys[1]], self.X_dict[xkeys[1]]))
+                    # self.data_dict.pop(k)
+                    self.data_dict[k] = np.vstack((self.data_dict['u_dir'],self.data_dict['v_dir']))
+                    self.data_dict.pop('u_dir')
+                    self.data_dict.pop('v_dir')
+
+                    # not sure if I actually need to stack the coordinates
+
+                else:
+                    if self.parameters.sample_only_inside:
+                        P = np.hstack((self.X_dict[xkeys[0]], self.X_dict[xkeys[1]]))
+                        mask = np.asarray(domain.inside_polygon(P)).astype(bool).reshape(-1)
+                        self.X_dict[xkeys[0]] = self.X_dict[xkeys[0]][mask]
+                        self.X_dict[xkeys[1]] = self.X_dict[xkeys[1]][mask]
+                        for k, v in self.parameters.name_map.items():
+                            self.data_dict[k] = self.data_dict[k][mask]
+
+            
 
 
     def plot(self, data_names=[], vranges={}, axs=None, **kwargs):
