@@ -221,6 +221,42 @@ def test_MatData():
     assert ("t" not in data_loader.X_dict)
     assert ("notload" not in data_loader.X_dict)
 
+def test_MatData_dir_loader():
+    filename = "flightTracks.mat"
+    repoPath = os.path.dirname(__file__) + "/../examples/"
+    appDataPath = os.path.join(repoPath, "dataset")
+    path = os.path.join(appDataPath, filename)
+
+    hp = {}
+    hp["data_path"] = path
+    hp["data_size"] = {"dir":10}
+    hp["name_map"] = {"dir":{'u_dir':"thickness",'v_dir':"thickness"}}
+    hp["source"] = "mat"
+    hp["X_map"] = {"x1":"x", "x2":"y"}
+    # hp["scaling"] = {"H":0}
+
+    p = SingleDataParameter(hp)
+    data_loader = MatData(p)
+    data_loader.load_data()
+    data_loader.prepare_training_data()
+
+    assert(data_loader.sol['dir'].shape == (20,1))
+
+    hp2 = {}
+    hp2["data_path"] = path
+    hp2["data_size"] = {"dir_MC":10}
+    hp2["name_map"] = {"dir_MC":{'u_dir':"thickness",'v_dir':"thickness"}}
+    hp2["source"] = "mat"
+    hp2["X_map"] = {"x1":"x", "x2":"y"}
+    hp2["scaling"] = {"dir_MC":0}
+
+    p = SingleDataParameter(hp2)
+    data_loader = MatData(p)
+    data_loader.load_data()
+    data_loader.prepare_training_data()
+
+    assert(data_loader.sol['dir_MC'].shape == (20,1))
+
 def test_MatData_domain():
     filename = "flightTracks.mat"
     expFileName = "fastflow_CF.exp"
@@ -414,6 +450,39 @@ def test_ncData():
     assert(data_loader.sol['b'].shape == (10,1))
     icoord = data_loader.get_ice_coordinates()
     assert icoord.shape == (17956, 2)
+
+def test_ncData_dir_loader():
+    filename = "subdomain_bed.nc"
+    repoPath = os.path.dirname(__file__) + "/../examples/"
+    appDataPath = os.path.join(repoPath, "dataset")
+    path = os.path.join(appDataPath, filename)
+
+    hp = {}
+    hp["data_path"] = path
+    hp["data_size"] = {'dir':10}
+    hp["X_map"] = {"x":"x", "y":"y" }
+    hp["name_map"] = {'dir':{'u_dir':"surface",'v_dir':"bed"}}
+    hp["source"] = "nc"
+
+    p = SingleDataParameter(hp)
+    data_loader = NetCDFData(p)
+    data_loader.load_data()
+    data_loader.prepare_training_data()
+    assert(data_loader.sol['dir'].shape == (20,1))
+
+    hp2 = {}
+    hp2["data_path"] = path
+    hp2["data_size"] = {'dir_MC':10}
+    hp2["X_map"] = {"x":"x", "y":"y" }
+    hp2["name_map"] = {'dir_MC':{'u_dir':"surface",'v_dir':"bed"}}
+    hp2["source"] = "nc"
+
+    p = SingleDataParameter(hp2)
+    data_loader = NetCDFData(p)
+    data_loader.load_data()
+    data_loader.prepare_training_data()
+    assert(data_loader.sol['dir_MC'].shape == (20,1))
+    
 
 def test_ncData_domain():
     filename = "subdomain_bed.nc"
