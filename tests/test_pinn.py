@@ -433,15 +433,15 @@ def test_train_with_callbacks(tmp_path):
     hp_local["patience"] = 8
     hp_local["checkpoint"] = True
     hp_local["checkpoint_interval"] = 3
-    hp_local["checkpoint_save_better_only"] = False
+    hp_local["checkpoint_save_better_only"] = True
     hp_local["mini_batch"] = 50
     experiment = pinn.PINN(params=hp_local)
     experiment.compile()
     experiment.train()
     assert experiment.loss_names == ['fSSA1', 'fSSA2', 'u', 'v', 's', 'H', 'C', "vel log"]
     assert os.path.isfile(f"{tmp_path}/pinn/model-checkpoint-3.{extension}")
-    assert os.path.isfile(f"{tmp_path}/pinn/model-checkpoint-6.{extension}")
-    assert os.path.isfile(f"{tmp_path}/pinn/model-checkpoint-9.{extension}")
+    assert not os.path.isfile(f"{tmp_path}/pinn/model-checkpoint-6.{extension}")
+    assert not os.path.isfile(f"{tmp_path}/pinn/model-checkpoint-9.{extension}")
     assert not os.path.isfile(f"{tmp_path}/pinn/model-{hp_local['epochs']}.{extension}")
     assert experiment.training_data[0].points.shape[0] == 100
     assert experiment.training_data[3].points.shape[0] == 10
