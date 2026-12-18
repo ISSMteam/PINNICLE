@@ -383,6 +383,7 @@ def test_save_and_load_train(tmp_path):
     hp_local = dict(hp)
     hp_local["save_path"] = str(tmp_path)
     hp_local["is_save"] = True
+    hp_local["model_name"] = 'model-save-test'
     hp_local["is_plot"] = True
     hp_local["num_collocation_points"] = 10
     issm["data_size"] = {"u":10, "v":10, "s":10, "H":10, "C":None, "vel":10}
@@ -401,7 +402,7 @@ def test_save_and_load_train(tmp_path):
     experiment.compile()
     experiment.train()
     assert experiment.loss_names == ['fSSA1', 'fSSA2', 'u', 'v', 's', 'H', 'C', "vel log"]
-    assert os.path.isfile(f"{tmp_path}/pinn/model-10.{extension}")
+    assert os.path.isfile(f"{tmp_path}/pinn/model-save-test-10.{extension}")
     experiment_load = pinn.PINN(params=hp_local)
     experiment_load.load_model(path=tmp_path, fileformat=extension)
     assert np.all(experiment_load.model.predict(experiment.model_data.X['u'])==experiment.model.predict(experiment.model_data.X['u']))
@@ -431,13 +432,16 @@ def test_train_with_callbacks(tmp_path):
     hp_local["period"] = 5
     hp_local["patience"] = 8
     hp_local["checkpoint"] = True
+    hp_local["checkpoint_interval"] = 3
+    hp_local["checkpoint_save_better_only"] = True
     hp_local["mini_batch"] = 50
     experiment = pinn.PINN(params=hp_local)
     experiment.compile()
     experiment.train()
     assert experiment.loss_names == ['fSSA1', 'fSSA2', 'u', 'v', 's', 'H', 'C', "vel log"]
-    assert os.path.isfile(f"{tmp_path}/pinn/model-1.{extension}")
-    assert os.path.isfile(f"{tmp_path}/pinn/model-9.{extension}")
+    assert os.path.isfile(f"{tmp_path}/pinn/model-checkpoint-3.{extension}")
+    assert not os.path.isfile(f"{tmp_path}/pinn/model-checkpoint-6.{extension}")
+    assert not os.path.isfile(f"{tmp_path}/pinn/model-checkpoint-9.{extension}")
     assert not os.path.isfile(f"{tmp_path}/pinn/model-{hp_local['epochs']}.{extension}")
     assert experiment.training_data[0].points.shape[0] == 100
     assert experiment.training_data[3].points.shape[0] == 10
