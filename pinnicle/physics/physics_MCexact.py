@@ -97,6 +97,12 @@ class MC_EXACT:
         vel = ppow((bkd.square(u) + bkd.square(v) + (1.0e-30)**2), 0.5)
         return vel
 
+    def dir_MC(self, nn_input_var, nn_output_var, X):
+        qx = self.DR_to_Hu(nn_input_var,nn_output_var)
+        qy = self.DR_to_Hv(nn_input_var,nn_output_var)
+        dir = bkd.reshape(bkd.stack((qx,qy),axis=2),(qx.shape[0],2))
+        return dir
+
 
     ## 2) surface mass balance (smb)
     

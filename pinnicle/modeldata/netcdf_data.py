@@ -102,13 +102,33 @@ class NetCDFData(DataBase, Constants):
             # load all variables from parameters.name_map
             data_slice = (coord_slices[xkeys[1]], coord_slices[xkeys[0]])
             for k, v in self.parameters.name_map.items():
-                if v not in data.variables:
-                    raise KeyError(
-                        f"{v} is not found in the data from {self.parameters.data_path}, "
-                        "please specify the mapping in 'name_map'"
-                    )
-                scaling = self.parameters.scaling.get(k, 1.0)
-                self.data_dict[k] = (np.ma.asarray(data.variables[v][data_slice]).reshape(-1, 1))*scaling
+                if k in ['dir','dir_MC']:
+                    for k1, v1 in self.parameters.name_map[k].items():
+                        if v1 not in data.variables:
+                            raise KeyError(
+                                f"{v1} is not found in the data from {self.parameters.data_path}, "
+                                "please specify the mapping in 'name_map'"
+                            )
+                        scaling = self.parameters.scaling.get(k, 1.0)
+                        self.data_dict[k1] = (np.ma.asarray(data.variables[v1][data_slice]).reshape(-1, 1))*scaling
+                else:
+                    if v not in data.variables:
+                        raise KeyError(
+                            f"{v} is not found in the data from {self.parameters.data_path}, "
+                            "please specify the mapping in 'name_map'"
+                        )
+                    scaling = self.parameters.scaling.get(k, 1.0)
+                    self.data_dict[k] = (np.ma.asarray(data.variables[v][data_slice]).reshape(-1, 1))*scaling
+
+            for k in self.parameters.name_map.keys():
+                if k in ['dir','dir_MC']:
+                    # stack u_dir and v_dir into (2N,1) shape as the PointSetDirectionBC expects
+                    # stack coordinates accordingly into (2N,1) shape ([x1,x2,...xn,x1,x2,...xn],[y1,y2,...yn,y1,y2,...yn]) as PINNICLE expects
+                    self.X_dict[xkeys[0]] = np.vstack((self.X_dict[xkeys[0]], self.X_dict[xkeys[0]]))
+                    self.X_dict[xkeys[1]] = np.vstack((self.X_dict[xkeys[1]], self.X_dict[xkeys[1]]))
+                    self.data_dict[k] = np.vstack((self.data_dict['u_dir'],self.data_dict['v_dir']))
+                    self.data_dict.pop('u_dir')
+                    self.data_dict.pop('v_dir')
 
             if self.parameters.sample_only_inside:
                 P = np.hstack((self.X_dict[xkeys[0]], self.X_dict[xkeys[1]]))
@@ -117,6 +137,8 @@ class NetCDFData(DataBase, Constants):
                 self.X_dict[xkeys[1]] = self.X_dict[xkeys[1]][mask]
                 for k, v in self.parameters.name_map.items():
                     self.data_dict[k] = self.data_dict[k][mask]
+
+            
 
 
     def plot(self, data_names=[], vranges={}, axs=None, **kwargs):
@@ -148,9 +170,15 @@ class NetCDFData(DataBase, Constants):
                     X_temp = self.get_ice_coordinates(mask=mask)
 
                     # random choose to a downscale sampling of the scatter data
-                    idx = down_sample(X_temp, data_size[k])
-                    self.X[k] = X_temp[idx, :]
-                    self.sol[k] = sol_temp[idx, :]
+                    if k in ['dir','dir_MC']:
+                        idx = down_sample(X_temp[:int(X_temp.shape[0]/2),:], data_size[k])
+                        idx = np.hstack((idx,idx+int(X_temp.shape[0]/2)))
+                        self.X[k] = X_temp[idx, :]
+                        self.sol[k] = sol_temp[idx, :]
+                    else:
+                        idx = down_sample(X_temp, data_size[k])
+                        self.X[k] = X_temp[idx, :]
+                        self.sol[k] = sol_temp[idx, :]
                 else:
                     # if the size is None, then only use boundary conditions
                     raise ValueError(f"{k} can not be set to None in .mat data. \
